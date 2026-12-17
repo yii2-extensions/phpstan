@@ -17,12 +17,12 @@ permissions:
 
 jobs:
   phpstan:
-    uses: yii2-framework/actions/.github/workflows/phpstan.yml@1a1132f393d2572abaf9cc1fe75c5c86fce8c211 # v2.0.8
+    uses: yii2-framework/actions/.github/workflows/phpstan.yml@4bd25373aa13fc03cc8407d4c2d6c125e51c5e37 # v2.0.10
     with:
       concurrency-group: phpstan-${{ github.workflow }}-${{ github.ref }}
       ignore-platform-reqs-php-version: "[8.6]"
   phpstan-console:
-    uses: yii2-framework/actions/.github/workflows/phpstan.yml@1a1132f393d2572abaf9cc1fe75c5c86fce8c211 # v2.0.8
+    uses: yii2-framework/actions/.github/workflows/phpstan.yml@4bd25373aa13fc03cc8407d4c2d6c125e51c5e37 # v2.0.10
     with:
       concurrency-group: phpstan-console-${{ github.workflow }}-${{ github.ref }}
       configuration: "phpstan-console.neon"
