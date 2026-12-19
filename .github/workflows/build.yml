@@ -21,13 +21,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        yii: ["2.0.55", "22.0.x-dev"]
+        yii: ["2.0.56", "22.0.x-dev"]
         include:
-          - yii: "2.0.55"
+          - yii: "2.0.56"
             extensions: intl, sodium
           - yii: "22.0.x-dev"
             extensions: sodium
-    uses: yii2-framework/actions/.github/workflows/phpunit.yml@1a1132f393d2572abaf9cc1fe75c5c86fce8c211 # v2.0.8
+    uses: yii2-framework/actions/.github/workflows/phpunit.yml@4bd25373aa13fc03cc8407d4c2d6c125e51c5e37 # v2.0.10
     with:
       composer-command: require yiisoft/yii2:${{ matrix.yii }}
       concurrency-group: phpunit-${{ matrix.yii }}-${{ github.workflow }}-${{ github.ref }}

@@ -78,7 +78,7 @@ property, not while the PHP file runs. The class can therefore come from Compose
 [how PHPStan discovers symbols](https://phpstan.org/user-guide/discovering-symbols) and
 [configuration and bootstrap order](installation.md#load-what-the-analysis-configuration-needs). A class declared only
 in a stub file, an unknown class, an interface, a trait, an enum, or a class that doesn't extend `yii\base\Application`
-stops the analysis with `Application type '<value>' in 'phpstan.application_type' is <kind>; ...`. PHPStan 2.3.1 reports
+stops the analysis with `Application type '<value>' in 'phpstan.application_type' is <kind>; ...`. PHPStan 2.4.0 reports
 it as an internal error and doesn't save the result cache, so the error repeats until the value is fixed.
 
 For a project with both entry points, create separate NEON configurations with different `paths`, `config_path` and
@@ -94,7 +94,7 @@ property nullable, and it is `null` before an application exists or after code r
 runtime.
 
 Under this contract PHPStan treats some null checks and checks for the other application kind as redundant or
-impossible. With a Web application, PHPStan 2.3.1 reports:
+impossible. With a Web application, PHPStan 2.4.0 reports:
 
 - `isset(Yii::$app)` as `isset.property` and `Yii::$app ?? $fallback` as `nullCoalesce.property`, from level 4;
 - `Yii::$app instanceof yii\console\Application` as `instanceof.alwaysFalse`, typing its branch as `*NEVER*`, and the
@@ -660,9 +660,9 @@ the result without checking its type. The rule reports, with the identifier `yii
   the analysis configuration, is a concrete class that is not a `yii\base\Behavior`, has no public `attach()` method and
   no `__call()` other than the one `yii\base\BaseObject` declares, which always throws;
 - a configuration array without a non-null `__class` or `class` element that Yii can't call as a callable. In
-  `behaviors()` this is reported only when the method's declared return type accepts the array. Yii 2.0.55 declares
-  `class` as required there, so PHPStan reports the array as `return.type` and the rule stays silent; Yii 22 declares it
-  optional, so the rule reports it.
+  `behaviors()` this is reported only when the method's declared return type accepts the array. Yii 2.0.56 and Yii 22
+  both declare `class` optional, so the rule reports the missing class. If an override requires `class`, PHPStan reports
+  `return.type` instead.
 
 `__class` takes precedence over `class`, as in `Yii::createObject()`. A class that isn't a behavior but declares a
 public `attach()`, static or not, is attached by Yii and is not reported; a missing `detach()` fails only on a later
@@ -940,10 +940,10 @@ changes how PHPStan reasons about their values; it does not define them. The shi
 defaults as described in [installation](installation.md#load-what-the-analysis-configuration-needs). Add custom constant
 names alongside the Yii entries if needed; PHPStan merges list parameters across included configurations.
 
-PHPStan 2.3 dependency tracking invalidates the affected analysis when component, container, behavior, application class
-or params types change, including values loaded from a required file. Changing a scalar param without changing its type
-need not re-analyze files. Do not delete caches routinely after configuration edits. See
-[migration](migration.md#result-cache) for the dependency boundaries.
+PHPStan invalidates the affected analysis when component, container, behavior, application class or params types change,
+including values loaded from a required file. Changing a scalar param without changing its type need not re-analyze
+files. Do not delete caches routinely after configuration edits. See [migration](migration.md#result-cache) for the
+dependency boundaries.
 
 ## Diagnose an unexpected type
 
@@ -1077,9 +1077,9 @@ The values checked and the exceptions are those of the [option type rule](#inval
 weak type coercion is applied, PHPDoc types are not consulted, partly incompatible types, `callable` parameters, objects
 for types that accept `string`, read-only, hooked and asymmetric-visibility properties and private setters stand aside,
 and a `yii\di\Instance` value is also checked as the object or `null` that the container may resolve it to. Yii's
-built-in validators declare no native option types in Yii `2.0.55`; Yii `22` declares `clientScript` as
-`array|ClientValidatorScriptInterface|null` on several of them, so `['name', 'trim', 'clientScript' => 'script']` is
-reported there, while on Yii `2.0.55` the same option belongs to
+built-in validators declare no native option types in Yii `2.0.56`. Yii `22` declares `clientScript` as
+`array|ClientValidatorScriptInterface|null` on several validators, so `['name', 'trim', 'clientScript' => 'script']`
+triggers the option type rule there. On Yii `2.0.56` the same option belongs to
 [unknown validator options](#unknown-validator-options).
 
 The check uses the dispatch of [unknown validator options](#unknown-validator-options), including its declared default

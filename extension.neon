@@ -204,3 +204,9 @@ services:
 
     - yii2\extensions\phpstan\PropertyTagTypeResolver
     - yii2\extensions\phpstan\ServiceMap(%yii2.config_path%)
+
+    # PHPStan 2.4.0 can resolve a trait's hook to an inherited property without that hook.
+    phpstan.extensionsCollection.PHPStan.Rules.Rule:
+        class: yii2\extensions\phpstan\compatibility\TraitPropertyHookRules
+        arguments:
+            - PHPStan\DependencyInjection\LazyExtensionsCollection(tagName: phpstan.rules.rule)

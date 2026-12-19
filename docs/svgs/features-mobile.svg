@@ -1,5 +1,5 @@
 <!-- Mobile version - Single column -->
-<svg viewBox="0 0 620 820" width="100%" height="767" xmlns="http://www.w3.org/2000/svg">
+<svg viewBox="0 0 620 616" width="100%" height="576" xmlns="http://www.w3.org/2000/svg">
     <style>
         text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
         .box-bg { fill: #e6f4ea; stroke: #a7cdb3; stroke-width: 1; }
@@ -10,7 +10,7 @@
     <g>
         <rect class="box-bg" x="16" y="16" width="588" height="84" rx="6"/>
         <rect x="16" y="16" width="4" height="84" fill="#1f883d"/>
-        <text class="title" x="32" y="42">Active Record &amp; Active Query</text>
+        <text class="title" x="32" y="42">Active Query &amp; Active Record</text>
         <text class="content" x="32" y="66">asArray() row shapes &#8226; getAttribute() types</text>
         <text class="content" x="32" y="84">Model binding for custom query classes</text>
     </g>
@@ -26,7 +26,7 @@
         <rect x="16" y="216" width="4" height="84" fill="#1f883d"/>
         <text class="title" x="32" y="242">Application Params</text>
         <text class="content" x="32" y="266">Array shape from the configured values</text>
-        <text class="content" x="32" y="284">Nested arrays &#8226; inherited module params</text>
+        <text class="content" x="32" y="284">Inherited module params &#8226; nested arrays</text>
     </g>
     <g>
         <rect class="box-bg" x="16" y="316" width="588" height="84" rx="6"/>
@@ -39,28 +39,14 @@
         <rect class="box-bg" x="16" y="416" width="588" height="84" rx="6"/>
         <rect x="16" y="416" width="4" height="84" fill="#1f883d"/>
         <text class="title" x="32" y="442">Container &amp; Service Locator</text>
-        <text class="content" x="32" y="466">Definitions, singletons, aliases and typed factories</text>
+        <text class="content" x="32" y="466">Aliases, definitions, singletons and typed factories</text>
         <text class="content" x="32" y="484">Component IDs kept apart from container IDs</text>
     </g>
     <g>
         <rect class="box-bg" x="16" y="516" width="588" height="84" rx="6"/>
         <rect x="16" y="516" width="4" height="84" fill="#1f883d"/>
-        <text class="title" x="32" y="542">Framework Integration</text>
-        <text class="content" x="32" y="566">Header collection types &#8226; logger messages</text>
-        <text class="content" x="32" y="584">YII_DEBUG and YII_ENV constants</text>
-    </g>
-    <g>
-        <rect class="box-bg" x="16" y="616" width="588" height="84" rx="6"/>
-        <rect x="16" y="616" width="4" height="84" fill="#1f883d"/>
-        <text class="title" x="32" y="642">Opt-in Configuration Rules</text>
-        <text class="content" x="32" y="666">Unknown options &#8226; invalid option types</text>
-        <text class="content" x="32" y="684">createObject() &#8226; new &#8226; widgets &#8226; behaviors &#8226; validators &#8226; actions</text>
-    </g>
-    <g>
-        <rect class="box-bg" x="16" y="716" width="588" height="84" rx="6"/>
-        <rect x="16" y="716" width="4" height="84" fill="#1f883d"/>
-        <text class="title" x="32" y="742">PHP 8.3+</text>
-        <text class="content" x="32" y="766">Supports Yii 2.0.55 and Yii 22.0</text>
-        <text class="content" x="32" y="784">Requires PHPStan 2.3 or later</text>
+        <text class="title" x="32" y="542">Opt-in Configuration Rules</text>
+        <text class="content" x="32" y="566">Invalid option types &#8226; unknown options</text>
+        <text class="content" x="32" y="584">actions &#8226; behaviors &#8226; createObject() &#8226; new &#8226; validators &#8226; widgets</text>
     </g>
 </svg>

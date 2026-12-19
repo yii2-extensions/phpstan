@@ -119,6 +119,8 @@ final class LoggerMessagesExpressionTypeResolverExtension implements ExpressionT
 
         $messageTypeBuilder = ConstantArrayTypeBuilder::createEmpty();
 
+        $messageTypeBuilder->makeKeyOrderKnown();
+
         foreach ($elementTypes as $index => $elementType) {
             $messageTypeBuilder->setOffsetValueType(new ConstantIntegerType($index), $elementType, $index === 5);
         }

@@ -10,14 +10,14 @@ use yii\web\HeaderCollection;
 use function PHPStan\Testing\assertType;
 
 /**
- * Type assertion fixture for {@see HeaderCollection::get()} return types under Yii 22, which declares `false` for an
- * empty first value.
+ * Type assertion fixture for {@see HeaderCollection::get()} return types since Yii 2.0.56, which declares `false`
+ * for an empty list of header values.
  *
  * Verifies type inference across positional and named argument combinations, returning `string|false` when the `$first`
  * parameter is `true`, an array when it is `false`, and a union when it is indeterminate, with `null` removed when the
  * default value cannot be `null`.
  */
-final class HeaderCollectionDynamicMethodReturnTypeYii22
+final class HeaderCollectionDynamicMethodReturnTypeWithFalse
 {
     public function testReturnArrayWhenFirstIsFalse(): void
     {

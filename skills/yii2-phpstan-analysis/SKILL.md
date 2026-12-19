@@ -47,11 +47,11 @@ directory, not the NEON file; use the application root or an absolute readable `
 
 The PHP description is executed with `require`, possibly more than once, and must return an array. Keep it
 deterministic, idempotent and independent of database connections and application startup. The `phpstan` and behavior
-map describe analysis types. `bootstrapFiles` supply autoloading, aliases and global `Yii` to analyzed code, but are not
-guaranteed to run before the description; PHPStan 2.3.1 runs them later. The description must load its own
-prerequisites, for example with `require_once` of the same idempotent bootstrap. Load `Yii.php` with `require_once`; a
-plain `require` after `Yii` is loaded redeclares it. The extension preserves predefined constants, defines four analysis
-flags before requiring the description, and does not define `YII_ENV`.
+map describe analysis types. `bootstrapFiles` supply autoloading, aliases and global `Yii` to analyzed code. PHPStan
+2.4.0 runs them after the description, so the description must load its own prerequisites, for example with
+`require_once` of the same idempotent bootstrap. Load `Yii.php` with `require_once` to avoid redeclaring `Yii`. The
+extension preserves predefined constants, defines four analysis flags before requiring the description, and does not
+define `YII_ENV`.
 
 Select console/custom application classes in `phpstan.application_type` inside the PHP array; the default is Web. The
 value must be `yii\base\Application` or a subclass that PHPStan can reflect (autoloaded, analyzed, loaded by
@@ -82,9 +82,10 @@ scopes to preserve call-site query binding and use the query returned by `asArra
 `Model::find()` needs recoverable `one()`/`all()` overrides or generic PHPDoc; widened relation unions and unions of
 query classes retain PHPStan's broader answer. Preserve existing intentional generic query types.
 
-For upgrades, read the migration guide before removing annotations or runtime checks. It covers static stubs, removed
-APIs and inferred type changes. Including the extension outside `vendor/` also changes project-stub validation. PHPStan
-2.3 tracks configuration-derived cache dependencies; routine cache clearing is unnecessary after edits.
+For upgrades, read the migration guide before removing annotations or runtime checks. Version 0.7 requires PHPStan
+`^2.4.0` and Yii `~2.0.56 || ^22.0@dev`. Check single-value header reads for `false` on both Yii lines. Including the
+extension outside `vendor/` also changes project-stub validation. PHPStan tracks configuration-derived cache
+dependencies, so routine cache clearing is unnecessary after edits.
 
 ## Enable the opt-in rules
 
@@ -127,7 +128,7 @@ These look like bugs and are package contracts; do not "fix" them in package or 
   runtime mapping before acting. Method names that are not built-in aliases stand aside. The qualified-class route also
   assumes no runtime alias keyed by that name or behavior overriding `hasMethod()`. `validatorMissingRequiredOption`
   checks only the exact `in`, `match` and `filter` classes; subclasses stand aside. `validatorInvalidOptionType` reports
-  only written values that the native property or setter type never accepts, even with coercion; Yii `2.0.55` built-in
+  only written values that the native property or setter type never accepts, even with coercion. Yii `2.0.56` built-in
   validators declare no native option types.
 - The other option-assignment rules report only when Yii's assignment path is certain; their abstentions include custom
   constructors or `__set()`, container factories and singletons, and PHPDoc-only configurations. Other rule families

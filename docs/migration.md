@@ -1,5 +1,18 @@
 # Migration guide
 
+## Upgrading to 0.7.0
+
+Version 0.7.0 requires `phpstan/phpstan:^2.4.0`. On Yii 2.0, use `yiisoft/yii2:~2.0.56`. The Yii 22 constraint remains
+`^22.0@dev`. If the application pins an older release, update its constraints before requiring
+`yii2-extensions/phpstan:^0.7`. The PHP minimum remains 8.3.
+
+On Yii 2.0.56, `HeaderCollection::get()` now declares `false` for an existing header with an empty list of values, as
+Yii 22 does. A missing header still returns the supplied default. Review calls that expect only `string|null` when
+reading a [single header](examples.md#headers-and-logger-messages).
+
+Keep the existing `extension.neon` registration. Run `vendor/bin/phpstan analyse -c phpstan.neon` and repeat for each
+application configuration. Check that traits which add hooks to inherited properties analyze without an internal error.
+
 ## Upgrading to 0.6.1
 
 Resetting the application with `Yii::$app = null` or `yii\BaseYii::$app = null` is no longer reported as
@@ -66,8 +79,8 @@ application sets Composer `config.platform.php`, update it to at least 8.3 as we
 
 ## Upgrading to 0.5.0
 
-For Yii 2.0 applications, update the framework constraint to `~2.0.55` before upgrading this extension. Yii 22
-applications retain their framework requirement. See [requirements](installation.md#requirements).
+Version 0.5.0 raised the Yii 2.0 minimum to 2.0.55 and kept the Yii 22 requirement. For later versions, check the
+[current requirements](installation.md#requirements).
 
 Yii ships generic and conditional PHPDoc types for `ActiveRecord`, `ActiveQuery`, `Container`, `ServiceLocator`, and
 `HeaderCollection`, so the extension no longer duplicates them: `find()`, `findOne()`, `findAll()`, `findBySql()`,
@@ -242,15 +255,15 @@ Services registered through `extension.neon` are autowired and need no change.
 
 ### Result cache
 
-The extension declares, through PHPStan 2.3 dependency tracking, what each analyzed file reads from your configuration:
-a component or container service by id, and the behaviors of a class. It also records class dependencies on the
-configured application class and on behavior classes. The application class and the params type are recorded instead on
-the classes that declare `Yii::$app` and `Module::$params`, `yii\BaseYii` and `yii\base\Module`, and PHPStan propagates
-them to every analyzed file that depends on either class or on a subclass. When the application class or the params type
-changes, all those files are re-analyzed, including files that only override or inherit the properties. Editing the
-configuration file, or a file it pulls in with `require` such as a params file, re-analyzes only the files that depend
-on a changed value, and a change that leaves those values as they were, such as a param value of the same type,
-re-analyzes nothing. You don't need to clear the cache (`clear-result-cache` or deleting `tmpDir`) after configuration
-changes.
+The extension tells PHPStan which component IDs, container service IDs and configured behaviors each analyzed file uses.
+It also records dependencies on the configured application class and on behavior classes.
+
+The extension tracks the application class on `yii\BaseYii`, which declares `Yii::$app`, and the params type on
+`yii\base\Module`, which declares `Module::$params`. PHPStan propagates each dependency to files that reference the
+declaring class or a subclass. A change to either value triggers analysis of the affected files, including those that
+only inherit or override the property.
+
+This tracking also covers files loaded with `require`. Changing a scalar param without changing its type leaves the
+inferred shape intact. You can keep the result cache after configuration edits.
 
 [Back to documentation](../README.md#documentation)
