@@ -7,8 +7,8 @@ The package declares these constraints in `composer.json`:
 | Dependency | Constraint               |
 | ---------- | ------------------------ |
 | PHP        | `>=8.3`                  |
-| PHPStan    | `^2.3`                   |
-| Yii        | `~2.0.55 \|\| ^22.0@dev` |
+| PHPStan    | `^2.4.0`                 |
+| Yii        | `~2.0.56 \|\| ^22.0@dev` |
 | PHP Parser | `^4.1 \|\| ^5.4`         |
 
 The selected Yii release may require a newer PHP version.
@@ -18,7 +18,7 @@ The selected Yii release may require a newer PHP version.
 Install the extension as a development dependency:
 
 ```bash
-composer require --dev yii2-extensions/phpstan:^0.6
+composer require --dev yii2-extensions/phpstan:^0.7
 ```
 
 See [migration](migration.md) when updating an existing integration.
@@ -97,11 +97,10 @@ parameters:
 
 ## Load what the analysis configuration needs
 
-`bootstrapFiles` prepare the analyzed code, not the file named by `yii2.config_path`. The extension requires the
-analysis configuration while PHPStan builds its services. With PHPStan 2.3.1, `bootstrapFiles` ran later in cold and
-warm result cache runs and in a single-process `--debug` run. Do not rely on a bootstrap file running first: a constant,
-alias or class provided only by it can be missing when the configuration runs, and a branch on it silently takes the
-other path.
+The extension requires the file named by `yii2.config_path` while PHPStan builds its services. PHPStan 2.4.0 runs
+`bootstrapFiles` later, including on cold and warm result cache runs and in single-process `--debug` mode. If the
+configuration depends on a constant, alias or class defined only in a bootstrap file, it can fail or silently take a
+different branch.
 
 The extension itself defines `YII_DEBUG=true`, `YII_ENV_DEV=false`, `YII_ENV_PROD=false` and `YII_ENV_TEST=true` before
 requiring the analysis configuration, unless already defined. It does not define `YII_ENV`. Load any other prerequisite
@@ -119,8 +118,8 @@ return [
 ];
 ```
 
-PHPStan 2.3.1 also loads `bootstrapFiles` with `require_once`, so a file shared this way runs once per process. Keep its
-contents idempotent anyway: use `require_once` and guard constants with `defined()`. Loading `Yii.php` with plain
+PHPStan 2.4.0 also loads `bootstrapFiles` with `require_once`, so a file shared this way runs once per process. Keep its
+contents idempotent by using `require_once` and guarding constants with `defined()`. Loading `Yii.php` with plain
 `require` after `Yii` is already loaded redeclares its classes and stops the analysis. On Yii 22, Composer's classmap
 autoloads `Yii` as soon as the configuration uses it, so a later plain `require` in a bootstrap file fails.
 

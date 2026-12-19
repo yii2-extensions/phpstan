@@ -23,8 +23,8 @@ final class HeaderCollectionDynamicMethodReturnTypeExtensionProvider
     {
         $directory = dirname(__DIR__);
 
-        $fixture = version_compare(BaseYii::getVersion(), '22', '>=')
-            ? 'HeaderCollectionDynamicMethodReturnTypeYii22.php'
+        $fixture = version_compare(BaseYii::getVersion(), '2.0.56', '>=')
+            ? 'HeaderCollectionDynamicMethodReturnTypeWithFalse.php'
             : 'HeaderCollectionDynamicMethodReturnType.php';
 
         yield from HeaderCollectionDynamicMethodReturnTypeExtensionTest::gatherAssertTypes(

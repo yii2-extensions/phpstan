@@ -1,5 +1,10 @@
 # Upgrade Guide
 
+## 0.7.0
+
+- Update PHPStan to `^2.4.0` and, for Yii 2.0 applications, Yii to `~2.0.56`. See the
+  [migration notes](docs/migration.md#upgrading-to-070) for header return types and verification.
+
 ## 0.6.1
 
 - Remove `ignoreErrors` or baseline entries for the `Yii::$app = null` assignment, which is no longer reported; see the

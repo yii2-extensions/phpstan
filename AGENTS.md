@@ -2,7 +2,7 @@
 
 This package is `yii2-extensions/phpstan`, namespace `yii2\extensions\phpstan`. Inspect `composer.json`, the Git diff,
 `extension.neon` and the relevant source/tests before changing inference. The current development revision requires
-PHP >=8.3, PHPStan ^2.3 and Yii `~2.0.55 || ^22.0@dev`; the selected framework may require newer PHP. Do not copy
+PHP >=8.3, PHPStan ^2.4.0 and Yii `~2.0.56 || ^22.0@dev`. The selected framework may require newer PHP. Do not copy
 another extension's Yii 22-only requirement or widen constraints without verifying compatibility.
 
 Application integration guidance belongs to `skills/yii2-phpstan-analysis/SKILL.md`. That is the canonical skill;

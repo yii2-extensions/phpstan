@@ -1,0 +1,24 @@
+# These internal PHPStan contracts are confined to the 2.4.0 trait hook adapter.
+# Limit each exception to one use so changes in PHPStan or in the adapter surface during self-analysis.
+parameters:
+    ignoreErrors:
+        -
+            identifier: phpstanApi.constructor
+            message: '#^Creating new PHPStan\\Node\\InPropertyHookNode is not covered #'
+            path: src/compatibility/TraitPropertyHookAssertRule.php
+            count: 1
+        -
+            identifier: phpstanApi.interface
+            message: '#^Implementing PHPStan\\DependencyInjection\\ExtensionsCollection is not covered #'
+            path: src/compatibility/TraitPropertyHookRules.php
+            count: 1
+        -
+            identifier: phpstanApi.method
+            message: '#^Calling PHPStan\\DependencyInjection\\ExtensionsCollection::getAll\(\) is not covered #'
+            path: src/compatibility/TraitPropertyHookRules.php
+            count: 1
+        -
+            identifier: phpstanApi.class
+            message: '#^Asking about instanceof PHPStan\\Rules\\PhpDoc\\PropertyHookAssertRule is not covered #'
+            path: src/compatibility/TraitPropertyHookRules.php
+            count: 1

@@ -10,7 +10,7 @@ use yii\web\HeaderCollection;
 use function PHPStan\Testing\assertType;
 
 /**
- * Type assertion fixture for {@see HeaderCollection::get()} return types under Yii 2.0.
+ * Type assertion fixture for {@see HeaderCollection::get()} return types before Yii 2.0.56.
  *
  * Verifies type inference across positional and named argument combinations, returning `string` when the `$first`
  * parameter is `true`, an array when it is `false`, and a union when it is indeterminate, with `null` removed when the

@@ -152,8 +152,8 @@ composer show yiisoft/yii2
 vendor/bin/phpstan --version
 ```
 
-The library's lockfile is ignored; CI resolves dependencies for Yii 2.0.55 and Yii 22 on PHP 8.3, 8.4, 8.5 and 8.6. Only
-the PHP 8.6 jobs pass `--ignore-platform-reqs` to Composer.
+The library ignores its lockfile. The PHPUnit jobs resolve dependencies for Yii 2.0.56 and Yii 22 on PHP 8.3, 8.4, 8.5
+and 8.6. Only the PHP 8.6 jobs pass `--ignore-platform-reqs` to Composer.
 
 ## Package checks
 
@@ -161,10 +161,19 @@ PHPUnit compares inferred types through `PHPStan\Testing\TypeInferenceTestCase`,
 dependency cases. Both static configurations matter because `Yii::$app` has one configured application type per
 analysis, so run both `composer static` and `composer static-console`.
 
-The logger resolver looks up the optional Yii 22 `yii\log\PsrMessage` class by name and checks for it through reflection
-before including it. The test bootstrap defines the expected payload type for the installed Yii version, so PHPUnit and
-direct static checks validate the same fixture on Yii 2.0.55 and Yii 22. Retain the existence guard and both sets of
-expectations when changing logger inference.
+The logger resolver includes the Yii 22 `yii\log\PsrMessage` class only when reflection finds it. The test bootstrap
+sets the expected payload type for the installed Yii version. PHPStan 2.4.0 prints the ordered tuple as `list{...}` in
+bleeding edge mode and `array{...}` in stable mode. PHPUnit checks the stable spelling and the list constraint. To check
+the same fixture directly, run the following command from the package root.
+
+```bash
+vendor/bin/phpstan analyse --memory-limit=-1 -l max -c tests/support/extension-test.neon -a tests/support/bootstrap.php \
+  tests/data/type/LoggerMessagesExpressionTypeResolver.php
+```
+
+When upgrading PHPStan, run the trait property cache tests on PHP 8.5 or later. They exercise the adapter for hooks
+declared on traits that redeclare inherited properties. The adapter uses internal PHPStan APIs. Review the specific
+compatibility checks in `phpstan-compatibility.neon` if these APIs change.
 
 When checking an isolated consumer, preserve its `composer.json` and configured vendor directory together. PHPStan uses
 that manifest to recognize dependency stubs; copying only the vendor tree can trigger project-stub validation.

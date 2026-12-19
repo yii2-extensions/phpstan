@@ -1,5 +1,6 @@
 includes:
     - extension.neon
+    - phpstan-compatibility.neon
     - phar://phpstan.phar/conf/bleedingEdge.neon
     - vendor/phpstan/phpstan-deprecation-rules/rules.neon
     - vendor/phpstan/phpstan-strict-rules/rules.neon
@@ -45,6 +46,8 @@ parameters:
             - tests/data/type/ActiveRecordQueryDynamicStaticMethodNameType.php
             - tests/data/type/ActiveRecordQueryDynamicStaticMethodUnionBatchType.php
             - tests/data/type/HeaderCollectionDynamicMethodReturnType.php
+            # PHPUnit checks the stable tuple spelling. Bleeding edge renders the same ordered tuple as list{...}.
+            - tests/data/type/LoggerMessagesExpressionTypeResolver.php
             - tests/data/type/ServiceMapDefinitionType.php
             - tests/support/behavior/PrivateStaticAttachClass.php
             - tests/support/stub/DerivedModelBaseRecordQuery.php
@@ -73,6 +76,19 @@ parameters:
             - tests/web/data/type/ParamsAwkwardKeysType.php
 
     ignoreErrors:
+        # The action factory deliberately omits the controller. Only Yii 2.0 requires it in PHPDoc.
+        -
+            identifier: argument.type
+            rawMessage: 'Parameter #2 $controller of class yii2\extensions\phpstan\tests\support\action\FactoryAction constructor expects yii\base\Controller, null given.'
+            path: tests/config/external-action-config.php
+            count: 1
+            reportUnmatched: false
+        # This fixture always returns Target to exercise a factory that ignores the requested class.
+        -
+            identifier: return.type
+            rawMessage: 'Method yii2\extensions\phpstan\tests\support\createobject\OverridingFactory::createObject() should return T of object = object but returns yii2\extensions\phpstan\tests\support\createobject\Target.'
+            path: tests/support/createobject/OverridingFactory.php
+            count: 1
         - '#Accessing PHPStan\\Reflection\\Annotations\\AnnotationsPropertiesClassReflectionExtension\:\:class is not covered.+#'
         - '#Calling PHPStan\\Reflection\\Annotations\\AnnotationsPropertiesClassReflectionExtension\:\:(has|get)Property\(\) is not covered.+#'
         - '#Creating new PHPStan\\Reflection\\Dummy\\DummyPropertyReflection is not covered.+#'
