@@ -22,11 +22,15 @@ use PHPStan\Rules\{IdentifierRuleError, Rule};
 final class TraitPropertyHookAssertRule implements Rule
 {
     /**
+     * Wraps the assertion rule that checks property hooks.
+     *
      * @param Rule<InPropertyHookNode> $rule PHPStan's property hook assertion rule.
      */
     public function __construct(private readonly Rule $rule) {}
 
     /**
+     * Identifies property hook nodes as the input for this rule.
+     *
      * @return class-string<InPropertyHookNode>
      */
     public function getNodeType(): string

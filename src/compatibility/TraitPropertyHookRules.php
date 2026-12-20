@@ -18,6 +18,8 @@ use PHPStan\Rules\Rule;
 final class TraitPropertyHookRules implements ExtensionsCollection
 {
     /**
+     * Wraps the lazy collection of rules registered by PHPStan.
+     *
      * @param ExtensionsCollection<Rule<*>> $rules PHPStan's lazy collection of tagged rules.
      */
     public function __construct(private readonly ExtensionsCollection $rules) {}
