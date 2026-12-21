@@ -6,6 +6,7 @@ namespace yii2\extensions\phpstan\rules;
 
 use ArrayAccess;
 use Closure;
+use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\{Array_, MethodCall, StaticCall};
 use PhpParser\Node\Identifier;
@@ -137,7 +138,7 @@ final class BehaviorDefinitionResolver
 
         [$owner, $method, $entries] = $call;
 
-        return $this->unknownEntryOptions($entries, $owner, $method, $scope);
+        return $this->unknownEntryOptions($entries, $owner, $method, $node, $scope);
     }
 
     /**
@@ -212,7 +213,7 @@ final class BehaviorDefinitionResolver
 
         [$owner, $entries] = $return;
 
-        return $this->unknownEntryOptions($entries, $owner, 'behaviors', $scope);
+        return $this->unknownEntryOptions($entries, $owner, 'behaviors', $node, $scope);
     }
 
     /**
@@ -330,7 +331,9 @@ final class BehaviorDefinitionResolver
         $unknown = [];
 
         foreach ($configurations as [$option, $line, $value]) {
-            foreach ($this->unknownOptions($value, $line, $scope) as [$behaviorClass, $name, $optionLine]) {
+            $unknownOptions = $this->unknownOptions($value, $line, $node, $scope);
+
+            foreach ($unknownOptions as [$behaviorClass, $name, $optionLine, $suggestion]) {
                 $unknown[] = new UnknownBehaviorOption(
                     $owner,
                     'createObject',
@@ -339,6 +342,7 @@ final class BehaviorDefinitionResolver
                     $behaviorClass,
                     $name,
                     $calledClass,
+                    $suggestion,
                 );
             }
         }
@@ -1025,17 +1029,34 @@ final class BehaviorDefinitionResolver
      * in definition and configuration order.
      *
      * @param list<array{int|string|null, int, Expr|Type}> $entries Name, line and definition of each entry.
+     * @param Node $root Node that the rule analyses, which contains the written definitions.
      * @param DependencyTracker&Scope $scope Current PHPStan analysis scope.
      *
      * @return list<UnknownBehaviorOption>
      */
-    private function unknownEntryOptions(array $entries, string $owner, string $method, Scope $scope): array
-    {
+    private function unknownEntryOptions(
+        array $entries,
+        string $owner,
+        string $method,
+        Node $root,
+        Scope $scope,
+    ): array {
         $unknown = [];
 
         foreach ($entries as [$name, $line, $definition]) {
-            foreach ($this->unknownOptions($definition, $line, $scope) as [$behaviorClass, $option, $optionLine]) {
-                $unknown[] = new UnknownBehaviorOption($owner, $method, $name, $optionLine, $behaviorClass, $option);
+            $unknownOptions = $this->unknownOptions($definition, $line, $root, $scope);
+
+            foreach ($unknownOptions as [$behaviorClass, $option, $optionLine, $suggestion]) {
+                $unknown[] = new UnknownBehaviorOption(
+                    $owner,
+                    $method,
+                    $name,
+                    $optionLine,
+                    $behaviorClass,
+                    $option,
+                    null,
+                    $suggestion,
+                );
             }
         }
 
@@ -1043,17 +1064,18 @@ final class BehaviorDefinitionResolver
     }
 
     /**
-     * Returns the behavior class, name and line of each option of a behavior configuration that the created
-     * {@see Behavior} can't assign, in configuration order.
+     * Returns the behavior class, name, line and suggestion of each option of a behavior configuration that the
+     * created {@see Behavior} can't assign, in configuration order.
      *
      * The options are classified by {@see ObjectOptionAssignment::unknownOptions()}; a configuration that
      * {@see behaviorConfiguration()} doesn't prove stands aside.
      *
+     * @param Node $root Node that the rule analyses, which contains the written definition.
      * @param DependencyTracker&Scope $scope Current PHPStan analysis scope.
      *
-     * @return list<array{string, string, int}>
+     * @return list<array{string, string, int, UnknownOptionSuggestion|null}>
      */
-    private function unknownOptions(Expr|Type $definition, int $line, Scope $scope): array
+    private function unknownOptions(Expr|Type $definition, int $line, Node $root, Scope $scope): array
     {
         $configuration = $this->behaviorConfiguration($definition, $line, $scope);
 
@@ -1073,7 +1095,18 @@ final class BehaviorDefinitionResolver
         $unknown = [];
 
         foreach ($unknownOptions as [$option, $optionLine]) {
-            $unknown[] = [$class->getDisplayName(), $option, $optionLine];
+            $unknown[] = [
+                $class->getDisplayName(),
+                $option,
+                $optionLine,
+                UnknownOptionSuggestion::resolve(
+                    $class,
+                    $option,
+                    $configuration->options,
+                    $root,
+                    $configuration->consumedNames(),
+                ),
+            ];
         }
 
         return $unknown;

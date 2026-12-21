@@ -29,6 +29,7 @@ final readonly class UnknownBehaviorOption
      * @param string $behaviorClass Behavior class that Yii creates, as PHPStan displays it.
      * @param string $option Name of the option that the behavior class can't assign.
      * @param string|null $calledClass Class through which `createObject()` is called, for an `as` option, or `null`.
+     * @param UnknownOptionSuggestion|null $suggestion Option name the option most likely stands for, or `null`.
      */
     public function __construct(
         public string $owner,
@@ -38,6 +39,7 @@ final readonly class UnknownBehaviorOption
         public string $behaviorClass,
         public string $option,
         public string|null $calledClass = null,
+        public UnknownOptionSuggestion|null $suggestion = null,
     ) {}
 
     /**

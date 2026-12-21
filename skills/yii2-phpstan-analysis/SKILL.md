@@ -107,6 +107,10 @@ Keys are camel-cased (`newUnknownOption`); error identifiers are dotted (`yii2.n
 configuration guide's section for a rule before acting on its report, and ignore an intended case narrowly by identifier
 and path.
 
+An unknown option report may carry a `Did you mean '<name>'?` tip. Only a difference of letter case is fixable with
+`vendor/bin/phpstan analyse --fix`, which PHPStan marks as experimental; check the class before renaming a misspelled
+option by hand.
+
 ## Intended behavior
 
 These look like bugs and are package contracts; do not "fix" them in package or application code:

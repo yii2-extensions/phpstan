@@ -69,15 +69,17 @@ final readonly class ValidatorUnknownOptionRule implements Rule
         $modelRulesReader = ModelRulesReader::entries($node->expr, $node->getStartLine(), $scope) ?? [];
 
         foreach ($modelRulesReader as [$index, $line, $rule]) {
-            foreach ($this->unknown($owner, $rule, $line, $scope) as [$class, $option]) {
-                $errors[] = RuleErrorBuilder::message(
+            foreach ($this->unknown($owner, $rule, $line, $node, $scope) as [$class, $option, $suggestion]) {
+                $builder = RuleErrorBuilder::message(
                     Message::VALIDATOR_UNKNOWN_OPTION->getMessage(
                         is_int($index) ? "#{$index}" : "'{$index}'",
                         $owner->getDisplayName(),
                         $class,
                         $option,
                     ),
-                )->identifier('yii2.validator.unknownOption')->line($line)->build();
+                )->identifier('yii2.validator.unknownOption')->line($line);
+
+                $errors[] = UnknownOptionSuggestion::build($builder, $suggestion);
             }
         }
 
@@ -85,11 +87,13 @@ final readonly class ValidatorUnknownOptionRule implements Rule
     }
 
     /**
+     * @param Return_ $root Return statement that contains the written rule.
      * @param DependencyTracker&Scope $scope Current analysis scope.
      *
-     * @return list<array{string, string}> Created class and option name of each unknown option written in the rule.
+     * @return list<array{string, string, UnknownOptionSuggestion|null}> Created class, option name and suggestion of
+     * each unknown option written in the rule.
      */
-    private function unknown(ClassReflection $owner, Type $rule, int $line, Scope $scope): array
+    private function unknown(ClassReflection $owner, Type $rule, int $line, Return_ $root, Scope $scope): array
     {
         $validator = $this->resolver->resolve($owner, $rule, $line, $scope);
 
@@ -110,7 +114,17 @@ final readonly class ValidatorUnknownOptionRule implements Rule
             ) as [$option]
         ) {
             if (in_array($option, $validator->writtenOptions, true)) {
-                $unknown[] = [$configuration->classReflection->getDisplayName(), $option];
+                $unknown[] = [
+                    $configuration->classReflection->getDisplayName(),
+                    $option,
+                    UnknownOptionSuggestion::resolve(
+                        $configuration->classReflection,
+                        $option,
+                        $configuration->options,
+                        $root,
+                        $configuration->consumedNames(),
+                    ),
+                ];
             }
         }
 

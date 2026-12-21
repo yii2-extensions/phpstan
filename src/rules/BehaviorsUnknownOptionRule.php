@@ -67,10 +67,10 @@ final class BehaviorsUnknownOptionRule implements Rule
         $errors = [];
 
         foreach ($this->definitionResolver->resolveBehaviorsReturnUnknownOptions($node, $scope) as $option) {
-            $errors[] = RuleErrorBuilder::message($option->message())
-                ->identifier(self::IDENTIFIER)
-                ->line($option->line)
-                ->build();
+            $errors[] = UnknownOptionSuggestion::build(
+                RuleErrorBuilder::message($option->message())->identifier(self::IDENTIFIER)->line($option->line),
+                $option->suggestion,
+            );
         }
 
         return $errors;

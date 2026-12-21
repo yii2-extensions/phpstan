@@ -240,7 +240,8 @@ Yii::createObject(['class' => Feed::class, 'url' => '/rss', 'timeoutSeconds' => 
 
 The second call throws `yii\base\UnknownPropertyException` at runtime and is reported at the line of the
 `timeoutSeconds` key with the identifier `yii2.createObject.unknownOption`. Values are checked by the separate
-[option type rule](#invalid-yiicreateobject-option-types).
+[option type rule](#invalid-yiicreateobject-option-types). A close assignable name is offered as a
+[tip, and as a fix for letter case](#suggestions-and-fixes-for-unknown-options).
 
 The configuration doesn't have to be written in the call. Keys, the class and the configuration itself can come from
 class constants, local variables or unpacked constant arrays, as long as PHPStan's native type proves a single value:
@@ -932,6 +933,35 @@ absent or may be `null`, which belong to the incomplete rule check. Validator na
 scalar types and options are not checked. The rule relies on `Validator::$builtInValidators` holding an array, as Yii
 declares it. Changing the model, one of its parents or a class whose declaration determines the validator type
 reanalyses the affected file.
+
+## Suggestions and fixes for unknown options
+
+The unknown option rules (`yii2.createObject.unknownOption`, `yii2.new.unknownOption`, `yii2.widget.unknownOption`,
+`yii2.externalAction.unknownOption`, `yii2.behavior.unknownOption` and `yii2.validator.unknownOption`) add a tip when
+exactly one name that the created class can assign is close to the reported option:
+
+```text
+Yii::createObject() sets unknown property app\Feed::$Url: the class has no public property or setter with that name.
+💡 Did you mean 'url'?
+```
+
+Names are compared without letter case. An option of up to two characters must match exactly, one of up to four
+characters may differ by one edit, and a longer one by two. No tip is added when two names are equally close or when the
+configuration already sets the suggested name.
+
+When the option differs from the suggested name only by letter case, the error is also fixable, and
+`vendor/bin/phpstan analyse --fix` renames the key:
+
+```php
+Yii::createObject(['class' => Feed::class, 'Url' => '/rss']); // before
+Yii::createObject(['class' => Feed::class, 'url' => '/rss']); // after
+```
+
+PHPStan marks `--fix` as experimental. The rename applies only to a key written once as a string literal in an array
+literal whose keys are all string literals, and the renamed key is written in single quotes. A misspelled option, an
+option that comes from a constant, a variable or a constructor argument of `Yii::createObject()`, two keys of one array
+that differ only by letter case, and the options of `Model::rules()` get the tip but no fix. The `class` and `__class`
+keys with which Yii selects the class are never suggested.
 
 ## Constants and result cache
 
