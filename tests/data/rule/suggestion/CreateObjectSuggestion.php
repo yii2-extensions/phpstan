@@ -31,6 +31,16 @@ final class CreateObjectSuggestion
         );
     }
 
+    public function classSelectingSetter(): object
+    {
+        return Yii::createObject(
+            [
+                'class' => SuggestionSetterTarget::class,
+                'clas' => 'other',
+            ],
+        );
+    }
+
     public function classSelectingTypo(): object
     {
         return Yii::createObject(

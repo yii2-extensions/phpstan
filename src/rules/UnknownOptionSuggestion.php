@@ -14,10 +14,10 @@ use PHPStan\Rules\{IdentifierRuleError, RuleErrorBuilder};
 use yii\BaseYii;
 use yii2\extensions\phpstan\exception\Message;
 
-use function array_fill_keys;
 use function array_unique;
 use function array_values;
 use function count;
+use function in_array;
 use function lcfirst;
 use function levenshtein;
 use function strcasecmp;
@@ -88,10 +88,10 @@ final readonly class UnknownOptionSuggestion
         array $consumed = [],
     ): self|null {
         $value = null;
-        $written = array_fill_keys($consumed, true);
+        $assigned = [];
 
         foreach ($options as [$optionName, , $optionValue]) {
-            $written[$optionName] = true;
+            $assigned[$optionName] = true;
 
             if ($optionName === $name) {
                 $value = $optionValue;
@@ -110,8 +110,9 @@ final readonly class UnknownOptionSuggestion
 
         foreach ([...$properties, ...$setters] as $position => $candidate) {
             if (
-                isset($written[$candidate])
-                || $position >= count($properties) && self::callsSetter($classReflection, $written, $candidate)
+                isset($assigned[$candidate])
+                || in_array($candidate, $consumed, true)
+                || $position >= count($properties) && self::callsSetter($classReflection, $assigned, $candidate)
             ) {
                 continue;
             }
@@ -189,11 +190,11 @@ final readonly class UnknownOptionSuggestion
      * Returns whether a written option calls the `set` method of the candidate name: method names ignore letter case,
      * and `__set()` runs for every spelling that no property holds.
      *
-     * @param array<int|string, true> $written Written and consumed option names.
+     * @param array<int|string, true> $assigned Names of the options that Yii assigns.
      */
-    private static function callsSetter(ClassReflection $classReflection, array $written, string $candidate): bool
+    private static function callsSetter(ClassReflection $classReflection, array $assigned, string $candidate): bool
     {
-        foreach ($written as $name => $_) {
+        foreach ($assigned as $name => $_) {
             $name = (string) $name;
 
             if (strcasecmp($name, $candidate) === 0 && self::holdsAssignment($classReflection, $name) === false) {

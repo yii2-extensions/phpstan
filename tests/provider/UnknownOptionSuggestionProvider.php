@@ -131,11 +131,13 @@ final class UnknownOptionSuggestionProvider
                 [19, self::tip('label')],
                 // `class` and `__class` select the class, so they are never suggested
                 [29, null],
-                [39, null],
-                [48, self::tip('label')],
+                // the consumed `class` never reaches the setter that `cLASS` calls
+                [39, self::tip('cLASS')],
+                [49, null],
+                [58, self::tip('label')],
                 // a constructor argument assigns `class` like any other option
-                [56, self::tip('class')],
-                [65, self::tip('title')],
+                [66, self::tip('class')],
+                [75, self::tip('title')],
             ],
         ];
         yield 'widget' => [
