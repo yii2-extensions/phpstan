@@ -17,6 +17,7 @@ use yii2\extensions\phpstan\exception\Message;
 use function array_fill_keys;
 use function array_unique;
 use function array_values;
+use function count;
 use function lcfirst;
 use function levenshtein;
 use function strcasecmp;
@@ -105,8 +106,13 @@ final readonly class UnknownOptionSuggestion
             default => 3,
         };
 
-        foreach (self::assignableNames($classReflection) as $candidate) {
-            if (isset($written[$candidate])) {
+        [$properties, $setters] = self::assignableNames($classReflection);
+
+        foreach ([...$properties, ...$setters] as $position => $candidate) {
+            if (
+                isset($written[$candidate])
+                || $position >= count($properties) && self::callsSetter($classReflection, $written, $candidate)
+            ) {
                 continue;
             }
 
@@ -133,32 +139,22 @@ final readonly class UnknownOptionSuggestion
     /**
      * Returns the names that {@see BaseYii::configure()} can assign through a native member of the class.
      *
-     * @return list<string> Names of the plain public properties and of the `set` methods that `__set()` can call with
-     * one argument, which it does only when no public property has the name.
+     * @return array{list<string>, list<string>} Names of the plain public properties, and names of the `set` methods
+     * that `__set()` can call with one argument, which it does only when no property holds the name.
      */
     private static function assignableNames(ClassReflection $classReflection): array
     {
-        $names = [];
-        $public = [];
+        $properties = [];
+        $setters = [];
 
         $nativeReflection = $classReflection->getNativeReflection();
 
         foreach ($nativeReflection->getProperties() as $nativeProperty) {
             $name = $nativeProperty->getName();
-
-            if ($classReflection->hasNativeProperty($name) === false) {
-                continue;
-            }
-
             $property = $classReflection->getNativeProperty($name);
-            $redeclared = ObjectOptionAssignment::isRedeclaredByTrait($classReflection, $name);
-
-            if ($redeclared || $property->isPublic()) {
-                $public[$name] = true;
-            }
 
             if (
-                $redeclared === false
+                ObjectOptionAssignment::isRedeclaredByTrait($classReflection, $name) === false
                 && $property->isPublic()
                 && $property->isStatic() === false
                 && $property->isReadOnly() === false
@@ -166,7 +162,7 @@ final readonly class UnknownOptionSuggestion
                 && $property->isPrivateSet() === false
                 && $property->isProtectedSet() === false
             ) {
-                $names[] = $name;
+                $properties[] = $name;
             }
         }
 
@@ -175,18 +171,53 @@ final readonly class UnknownOptionSuggestion
 
             if (
                 strlen($name) > 3
-                && isset($public[lcfirst(substr($name, 3))]) === false
                 && strncasecmp($name, 'set', 3) === 0
+                && self::holdsAssignment($classReflection, lcfirst(substr($name, 3))) === false
                 && $method->isPrivate() === false
                 && $method->isStatic() === false
                 && $method->getNumberOfParameters() > 0
                 && $method->getNumberOfRequiredParameters() < 2
             ) {
-                $names[] = lcfirst(substr($name, 3));
+                $setters[] = lcfirst(substr($name, 3));
             }
         }
 
-        return array_values(array_unique($names));
+        return [$properties, array_values(array_unique($setters))];
+    }
+
+    /**
+     * Returns whether a written option calls the `set` method of the candidate name: method names ignore letter case,
+     * and `__set()` runs for every spelling that no property holds.
+     *
+     * @param array<int|string, true> $written Written and consumed option names.
+     */
+    private static function callsSetter(ClassReflection $classReflection, array $written, string $candidate): bool
+    {
+        foreach ($written as $name => $_) {
+            $name = (string) $name;
+
+            if (strcasecmp($name, $candidate) === 0 && self::holdsAssignment($classReflection, $name) === false) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Returns whether a public instance property, or one that a trait redeclares, takes the assignment of the name, so
+     * that `__set()` doesn't run. A static property doesn't.
+     */
+    private static function holdsAssignment(ClassReflection $classReflection, string $name): bool
+    {
+        if ($classReflection->hasNativeProperty($name) === false) {
+            return false;
+        }
+
+        $property = $classReflection->getNativeProperty($name);
+
+        return ObjectOptionAssignment::isRedeclaredByTrait($classReflection, $name)
+            || $property->isPublic() && $property->isStatic() === false;
     }
 
     /**

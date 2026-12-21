@@ -76,6 +76,11 @@ final class NewObjectSuggestion
         return new SuggestionTarget(['captoin' => 'a']);
     }
 
+    public function setterWrittenInOtherCase(): SuggestionTarget
+    {
+        return new SuggestionTarget(['CAPTION' => 'a', 'captoin' => 'b']);
+    }
+
     public function shortTypo(): SuggestionTarget
     {
         return new SuggestionTarget(['lbal' => 'a']);
@@ -84,6 +89,11 @@ final class NewObjectSuggestion
     public function staticProperty(): SuggestionTarget
     {
         return new SuggestionTarget(['Shared' => 'a']);
+    }
+
+    public function staticPropertySetter(): SuggestionTarget
+    {
+        return new SuggestionTarget(['stmap' => 'a']);
     }
 
     public function tie(): SuggestionTarget
@@ -111,5 +121,15 @@ final class NewObjectSuggestion
         $config = ['Label' => 'a'];
 
         return new SuggestionTarget($config);
+    }
+
+    public function writtenPropertyHoldsSetterName(): SuggestionTarget
+    {
+        return new SuggestionTarget(['REGION' => 'a', 'regoin' => 'b']);
+    }
+
+    public function writtenPropertyInOtherCase(): SuggestionTarget
+    {
+        return new SuggestionTarget(['Mode' => 'a', 'modee' => 'b']);
     }
 }

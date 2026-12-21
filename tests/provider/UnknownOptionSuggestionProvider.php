@@ -103,18 +103,25 @@ final class UnknownOptionSuggestionProvider
                 [66, null],
                 [71, null],
                 [76, self::tip('caption')],
-                // two edits are too many for four characters
+                // `CAPTION` already calls the setter
                 [81, null],
-                // a static property isn't assignable
+                // two edits are too many for four characters
                 [86, null],
-                // `Mode` and `mode` are equally close
+                // a static property isn't assignable, and doesn't keep `__set()` from calling a setter
                 [91, null],
-                // one edit is too many for two characters
-                [96, null],
-                // a setter with two required parameters isn't assignable
+                [96, self::tip('stamp')],
+                // `Mode` and `mode` are equally close
                 [101, null],
-                [106, self::tip('title')],
-                [113, self::tip('label')],
+                // one edit is too many for two characters
+                [106, null],
+                // a setter with two required parameters isn't assignable
+                [111, null],
+                [116, self::tip('title')],
+                [123, self::tip('label')],
+                // the property `REGION` takes the assignment, so the setter isn't called yet
+                [128, self::tip('region')],
+                // property names are case-sensitive, so `Mode` leaves `mode` free
+                [133, self::tip('mode')],
             ],
         ];
         yield 'createObject' => [

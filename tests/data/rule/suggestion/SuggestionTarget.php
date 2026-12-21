@@ -15,7 +15,9 @@ final class SuggestionTarget extends BaseObject
     public string $label = '';
     public string $Mode = '';
     public string $mode = '';
+    public string $REGION = '';
     public static string $shared = '';
+    public static string $stamp = '';
     public string $title = '';
     public readonly string $token;
 
@@ -36,6 +38,16 @@ final class SuggestionTarget extends BaseObject
     public function setRange(int $from, int $to): void
     {
         $this->id = $from + $to;
+    }
+
+    public function setRegion(string $region): void
+    {
+        $this->REGION = $region;
+    }
+
+    public function setStamp(string $stamp): void
+    {
+        $this->caption = $stamp;
     }
 
     public function setToken(string $token): void
