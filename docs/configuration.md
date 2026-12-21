@@ -959,8 +959,9 @@ Yii::createObject(['class' => Feed::class, 'url' => '/rss']); // after
 
 PHPStan marks `--fix` as experimental. The rename applies only to a key written once as a string literal in an array
 literal whose keys are all string literals, and the renamed key is written in single quotes. A misspelled option, an
-option that comes from a constant, a variable or a constructor argument, and the options of `Model::rules()` get the tip
-but no fix.
+option that comes from a constant, a variable or a constructor argument of `Yii::createObject()`, two keys of one array
+that differ only by letter case, and the options of `Model::rules()` get the tip but no fix. The `class` and `__class`
+keys with which Yii selects the class are never suggested.
 
 ## Constants and result cache
 

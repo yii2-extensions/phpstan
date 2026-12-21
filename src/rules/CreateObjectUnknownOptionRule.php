@@ -101,7 +101,13 @@ final class CreateObjectUnknownOptionRule implements Rule
 
             $errors[] = UnknownOptionSuggestion::build(
                 $builder,
-                UnknownOptionSuggestion::resolve($classReflection, $name, $configuration->options, $node),
+                UnknownOptionSuggestion::resolve(
+                    $classReflection,
+                    $name,
+                    $configuration->options,
+                    $node,
+                    $configuration->consumedNames(),
+                ),
             );
         }
 

@@ -87,35 +87,49 @@ final class UnknownOptionSuggestionProvider
             [
                 // the configuration already sets `label`
                 [16, null],
-                [21, self::tip('label')],
-                [26, self::tip('id')],
+                // two keys that differ by letter case are suggested but not renamed
+                [23, self::tip('label')],
+                [24, self::tip('label')],
                 [31, self::tip('label')],
-                [36, null],
-                // a repeated key is suggested but not renamed
-                [41, self::tip('label')],
-                [46, self::tip('title')],
-                // a private setter and a read-only property aren't assignable
+                [36, self::tip('id')],
+                // `class` is an ordinary property of a direct construction
+                [41, self::tip('class')],
+                [46, self::tip('label')],
                 [51, null],
-                [56, null],
-                [61, self::tip('caption')],
-                // two edits are too many for four characters
+                // a repeated key is suggested but not renamed
+                [56, self::tip('label')],
+                [61, self::tip('title')],
+                // a private setter isn't assignable, nor a read-only property that has a setter
                 [66, null],
-                // a static property isn't assignable
                 [71, null],
-                // `Mode` and `mode` are equally close
-                [76, null],
-                // one edit is too many for two characters
+                [76, self::tip('caption')],
+                // two edits are too many for four characters
                 [81, null],
-                // a setter with two required parameters isn't assignable
+                // a static property isn't assignable
                 [86, null],
-                [91, self::tip('title')],
-                [98, self::tip('label')],
+                // `Mode` and `mode` are equally close
+                [91, null],
+                // one edit is too many for two characters
+                [96, null],
+                // a setter with two required parameters isn't assignable
+                [101, null],
+                [106, self::tip('title')],
+                [113, self::tip('label')],
             ],
         ];
         yield 'createObject' => [
             CreateObjectUnknownOptionRule::class,
             'CreateObjectSuggestion.php',
-            [[19, self::tip('label')], [28, self::tip('label')], [37, self::tip('title')]],
+            [
+                [19, self::tip('label')],
+                // `class` and `__class` select the class, so they are never suggested
+                [29, null],
+                [39, null],
+                [48, self::tip('label')],
+                // a constructor argument assigns `class` like any other option
+                [56, self::tip('class')],
+                [65, self::tip('title')],
+            ],
         ];
         yield 'widget' => [
             WidgetUnknownOptionRule::class,

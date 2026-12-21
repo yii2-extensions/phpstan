@@ -38,6 +38,11 @@ final class SuggestionTarget extends BaseObject
         $this->id = $from + $to;
     }
 
+    public function setToken(string $token): void
+    {
+        $this->caption = $token;
+    }
+
     private function setSecret(string $secret): void
     {
         $this->caption = $secret;

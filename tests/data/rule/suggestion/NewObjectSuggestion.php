@@ -16,6 +16,16 @@ final class NewObjectSuggestion
         return new SuggestionTarget(['Label' => 'a', 'label' => 'b']);
     }
 
+    public function caseCollision(): SuggestionTarget
+    {
+        return new SuggestionTarget(
+            [
+                'Label' => 'a',
+                'LABEL' => 'b',
+            ],
+        );
+    }
+
     public function caseOnly(): SuggestionTarget
     {
         return new SuggestionTarget(['Label' => 'a']);
@@ -24,6 +34,11 @@ final class NewObjectSuggestion
     public function caseOnlyShort(): SuggestionTarget
     {
         return new SuggestionTarget(['title' => 'a', 'ID' => 1]);
+    }
+
+    public function classKeyProperty(): SuggestionClassTarget
+    {
+        return new SuggestionClassTarget(['Class' => 'a']);
     }
 
     public function constantKey(): SuggestionTarget
@@ -53,7 +68,7 @@ final class NewObjectSuggestion
 
     public function readOnlyProperty(): SuggestionTarget
     {
-        return new SuggestionTarget(['Token' => 'a']);
+        return new SuggestionTarget(['tokne' => 'a']);
     }
 
     public function setterTypo(): SuggestionTarget

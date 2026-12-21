@@ -674,7 +674,7 @@ final class CreateObjectConfigurationResolver
 
         return $argumentOptions === null
             ? null
-            : new CreateObjectConfiguration($calledClass, $classReflection, $argumentOptions);
+            : new CreateObjectConfiguration($calledClass, $classReflection, $argumentOptions, true);
     }
 
     /**

@@ -21,11 +21,39 @@ final class CreateObjectSuggestion
         );
     }
 
+    public function classSelectingKey(): object
+    {
+        return Yii::createObject(
+            [
+                'class' => SuggestionClassTarget::class,
+                'Class' => 'other',
+            ],
+        );
+    }
+
+    public function classSelectingTypo(): object
+    {
+        return Yii::createObject(
+            [
+                '__class' => SuggestionClassTarget::class,
+                'clas' => 'other',
+            ],
+        );
+    }
+
     public function constructorArgument(): object
     {
         return Yii::createObject(
             SuggestionTarget::class,
             [['Label' => 'a']],
+        );
+    }
+
+    public function constructorArgumentClassKey(): object
+    {
+        return Yii::createObject(
+            SuggestionClassTarget::class,
+            [['Class' => 'a']],
         );
     }
 

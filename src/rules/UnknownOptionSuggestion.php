@@ -14,10 +14,12 @@ use PHPStan\Rules\{IdentifierRuleError, RuleErrorBuilder};
 use yii\BaseYii;
 use yii2\extensions\phpstan\exception\Message;
 
+use function array_fill_keys;
 use function array_unique;
 use function array_values;
 use function lcfirst;
 use function levenshtein;
+use function strcasecmp;
 use function strlen;
 use function strncasecmp;
 use function strtolower;
@@ -71,15 +73,21 @@ final readonly class UnknownOptionSuggestion
      * distance, compared without letter case, is zero for a written name of up to two characters, at most one for up
      * to four and at most two for a longer one. The key is located only for a difference of letter case alone, when
      * the value of the option is an item of an array literal under the root whose keys are literal strings and name
-     * the option once.
+     * the option once, whatever the letter case.
      *
      * @param list<array{string, int, mixed}> $options Name, reported line and value of each option Yii assigns.
      * @param Node $root Node that the rule analyses, which contains the written configuration.
+     * @param list<string> $consumed Names that the construction API consumes before the assignment, never suggested.
      */
-    public static function resolve(ClassReflection $classReflection, string $name, array $options, Node $root): self|null
-    {
+    public static function resolve(
+        ClassReflection $classReflection,
+        string $name,
+        array $options,
+        Node $root,
+        array $consumed = [],
+    ): self|null {
         $value = null;
-        $written = [];
+        $written = array_fill_keys($consumed, true);
 
         foreach ($options as [$optionName, , $optionValue]) {
             $written[$optionName] = true;
@@ -126,28 +134,32 @@ final readonly class UnknownOptionSuggestion
      * Returns the names that {@see BaseYii::configure()} can assign through a native member of the class.
      *
      * @return list<string> Names of the plain public properties and of the `set` methods that `__set()` can call with
-     * one argument.
+     * one argument, which it does only when no public property has the name.
      */
     private static function assignableNames(ClassReflection $classReflection): array
     {
         $names = [];
+        $public = [];
 
         $nativeReflection = $classReflection->getNativeReflection();
 
         foreach ($nativeReflection->getProperties() as $nativeProperty) {
             $name = $nativeProperty->getName();
 
-            if (
-                $classReflection->hasNativeProperty($name) === false
-                || ObjectOptionAssignment::isRedeclaredByTrait($classReflection, $name)
-            ) {
+            if ($classReflection->hasNativeProperty($name) === false) {
                 continue;
             }
 
             $property = $classReflection->getNativeProperty($name);
+            $redeclared = ObjectOptionAssignment::isRedeclaredByTrait($classReflection, $name);
+
+            if ($redeclared || $property->isPublic()) {
+                $public[$name] = true;
+            }
 
             if (
-                $property->isPublic()
+                $redeclared === false
+                && $property->isPublic()
                 && $property->isStatic() === false
                 && $property->isReadOnly() === false
                 && $property->isHooked() === false
@@ -163,6 +175,7 @@ final readonly class UnknownOptionSuggestion
 
             if (
                 strlen($name) > 3
+                && isset($public[lcfirst(substr($name, 3))]) === false
                 && strncasecmp($name, 'set', 3) === 0
                 && $method->isPrivate() === false
                 && $method->isStatic() === false
@@ -178,7 +191,7 @@ final readonly class UnknownOptionSuggestion
 
     /**
      * Returns the literal key of the array item under the root that holds the value, or `null` when the item isn't
-     * found, its array has a key that isn't a literal string, or the name occurs twice.
+     * found, its array has a key that isn't a literal string, or another key has the name, whatever the letter case.
      */
     private static function key(Node $root, Expr $value, string $name): String_|null
     {
@@ -191,7 +204,7 @@ final readonly class UnknownOptionSuggestion
                     continue 2;
                 }
 
-                if ($item->key->value === $name) {
+                if (strcasecmp($item->key->value, $name) === 0) {
                     $occurrences++;
                 }
 

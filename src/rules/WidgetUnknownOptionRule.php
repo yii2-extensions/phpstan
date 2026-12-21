@@ -102,7 +102,13 @@ final class WidgetUnknownOptionRule implements Rule
 
             $errors[] = UnknownOptionSuggestion::build(
                 $builder,
-                UnknownOptionSuggestion::resolve($classReflection, $name, $configuration->options, $node),
+                UnknownOptionSuggestion::resolve(
+                    $classReflection,
+                    $name,
+                    $configuration->options,
+                    $node,
+                    $configuration->consumedNames(),
+                ),
             );
         }
 

@@ -122,6 +122,7 @@ final readonly class ValidatorUnknownOptionRule implements Rule
                         $option,
                         $configuration->options,
                         $root,
+                        $configuration->consumedNames(),
                     ),
                 ];
             }

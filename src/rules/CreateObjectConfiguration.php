@@ -25,10 +25,26 @@ final readonly class CreateObjectConfiguration
      * option that Yii assigns, in first-occurrence order: the value expression of an array literal whose keys are all
      * literal strings, otherwise the value type of the constant native array. `class` and `__class` are present only
      * when they come from a constructor argument used as the configuration.
+     * @param bool $assignsClassKeys Whether the options come from such an argument, so that Yii assigns `class` and
+     * `__class` like any other option.
      */
     public function __construct(
         public string $calledClass,
         public ClassReflection $classReflection,
         public array $options,
+        public bool $assignsClassKeys = false,
     ) {}
+
+    /**
+     * Returns the option names that {@see BaseYii::createObject()} consumes to select the class instead of assigning
+     * them.
+     *
+     * @return list<string>
+     */
+    public function consumedNames(): array
+    {
+        return $this->assignsClassKeys
+            ? []
+            : ['class', '__class'];
+    }
 }

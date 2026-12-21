@@ -1099,7 +1099,13 @@ final class BehaviorDefinitionResolver
                 $class->getDisplayName(),
                 $option,
                 $optionLine,
-                UnknownOptionSuggestion::resolve($class, $option, $configuration->options, $root),
+                UnknownOptionSuggestion::resolve(
+                    $class,
+                    $option,
+                    $configuration->options,
+                    $root,
+                    $configuration->consumedNames(),
+                ),
             ];
         }
 

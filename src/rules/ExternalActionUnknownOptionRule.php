@@ -94,7 +94,13 @@ final class ExternalActionUnknownOptionRule implements Rule
 
                 $errors[] = UnknownOptionSuggestion::build(
                     $builder,
-                    UnknownOptionSuggestion::resolve($classReflection, $name, $action->configuration->options, $node),
+                    UnknownOptionSuggestion::resolve(
+                        $classReflection,
+                        $name,
+                        $action->configuration->options,
+                        $node,
+                        $action->configuration->consumedNames(),
+                    ),
                 );
             }
         }
