@@ -68,10 +68,10 @@ final class CreateObjectBehaviorUnknownOptionRule implements Rule
         $errors = [];
 
         foreach ($this->definitionResolver->resolveCreateObjectAsUnknownOptions($node, $scope) as $option) {
-            $errors[] = RuleErrorBuilder::message($option->message())
-                ->identifier(self::IDENTIFIER)
-                ->line($option->line)
-                ->build();
+            $errors[] = UnknownOptionSuggestion::build(
+                RuleErrorBuilder::message($option->message())->identifier(self::IDENTIFIER)->line($option->line),
+                $option->suggestion,
+            );
         }
 
         return $errors;

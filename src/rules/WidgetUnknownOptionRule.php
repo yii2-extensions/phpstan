@@ -89,7 +89,7 @@ final class WidgetUnknownOptionRule implements Rule
         $errors = [];
 
         foreach ($unknownOptions as [$name, $line]) {
-            $errors[] = RuleErrorBuilder::message(
+            $builder = RuleErrorBuilder::message(
                 Message::WIDGET_UNKNOWN_OPTION->getMessage(
                     $configuration->calledClass,
                     $widget->method,
@@ -98,8 +98,12 @@ final class WidgetUnknownOptionRule implements Rule
                 ),
             )
                 ->identifier(self::IDENTIFIER)
-                ->line($line)
-                ->build();
+                ->line($line);
+
+            $errors[] = UnknownOptionSuggestion::build(
+                $builder,
+                UnknownOptionSuggestion::resolve($classReflection, $name, $configuration->options, $node),
+            );
         }
 
         return $errors;

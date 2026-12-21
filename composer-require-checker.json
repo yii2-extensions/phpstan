@@ -20,6 +20,7 @@
         "PHPStan\\Reflection\\PropertiesClassReflectionExtension",
         "PHPStan\\Reflection\\PropertyReflection",
         "PHPStan\\Reflection\\ReflectionProvider",
+        "PHPStan\\Rules\\IdentifierRuleError",
         "PHPStan\\Rules\\PhpDoc\\PropertyHookAssertRule",
         "PHPStan\\Rules\\Rule",
         "PHPStan\\Rules\\RuleErrorBuilder",

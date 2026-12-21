@@ -89,12 +89,16 @@ final class NewObjectUnknownOptionRule implements Rule
         $errors = [];
 
         foreach ($unknownOptions as [$name, $line]) {
-            $errors[] = RuleErrorBuilder::message(
+            $builder = RuleErrorBuilder::message(
                 Message::NEW_OBJECT_UNKNOWN_OPTION->getMessage($classReflection->getDisplayName(), $name),
             )
                 ->identifier(self::IDENTIFIER)
-                ->line($line)
-                ->build();
+                ->line($line);
+
+            $errors[] = UnknownOptionSuggestion::build(
+                $builder,
+                UnknownOptionSuggestion::resolve($classReflection, $name, $configuration->options, $node),
+            );
         }
 
         return $errors;

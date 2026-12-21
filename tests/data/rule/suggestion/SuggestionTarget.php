@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace yii2\extensions\phpstan\tests\data\rule\suggestion;
+
+use yii\base\BaseObject;
+
+/**
+ * Configurable target with assignable names, two of them one letter case apart, and members that Yii can't assign.
+ */
+final class SuggestionTarget extends BaseObject
+{
+    public int $id = 0;
+    public string $label = '';
+    public string $Mode = '';
+    public string $mode = '';
+    public static string $shared = '';
+    public string $title = '';
+    public readonly string $token;
+
+    private string $caption = '';
+
+    public function getCaption(): string
+    {
+        $this->setSecret($this->caption);
+
+        return $this->caption;
+    }
+
+    public function setCaption(string $caption): void
+    {
+        $this->caption = $caption;
+    }
+
+    public function setRange(int $from, int $to): void
+    {
+        $this->id = $from + $to;
+    }
+
+    private function setSecret(string $secret): void
+    {
+        $this->caption = $secret;
+    }
+}

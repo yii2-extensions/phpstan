@@ -162,6 +162,11 @@ enum Message: string
     case SHAPE_KEY_WITHOUT_VALUE_TYPE = 'Shape key without a value type.';
 
     /**
+     * Tip that names the option an unknown option most likely stands for.
+     */
+    case UNKNOWN_OPTION_SUGGESTION = "Did you mean '%s'?";
+
+    /**
      * Error when a service or component definition is unsupported.
      */
     case UNSUPPORTED_DEFINITION = "Unsupported definition for '%s'.";

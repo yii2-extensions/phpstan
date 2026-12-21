@@ -33,6 +33,7 @@ parameters:
             - tests/data/rule/NewObjectStandAside.php
             - tests/data/rule/WidgetStandAside.php
             - tests/data/rule/assignment/
+            - tests/data/rule/suggestion/
             - tests/data/rule/traitproperty/
             - tests/data/rule/action/hook/
             - tests/data/rule/behavior/

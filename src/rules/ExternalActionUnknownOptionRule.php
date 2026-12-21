@@ -81,7 +81,7 @@ final class ExternalActionUnknownOptionRule implements Rule
             );
 
             foreach ($unknownOptions as [$name, $line]) {
-                $errors[] = RuleErrorBuilder::message(
+                $builder = RuleErrorBuilder::message(
                     Message::EXTERNAL_ACTION_UNKNOWN_OPTION->getMessage(
                         $action->actionId,
                         $action->controllerClass,
@@ -90,8 +90,12 @@ final class ExternalActionUnknownOptionRule implements Rule
                     ),
                 )
                     ->identifier(self::IDENTIFIER)
-                    ->line($line)
-                    ->build();
+                    ->line($line);
+
+                $errors[] = UnknownOptionSuggestion::build(
+                    $builder,
+                    UnknownOptionSuggestion::resolve($classReflection, $name, $action->configuration->options, $node),
+                );
             }
         }
 
