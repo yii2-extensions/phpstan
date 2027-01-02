@@ -17,7 +17,7 @@ final class StaticPropertyStandAside
 
     private static WeakMap $map;
 
-    private static null|WeakMap $nullFirst = null;
+    private static WeakMap|null $nullFirst = null;
 
     private static WeakMap|null $nullLast = null;
 }
