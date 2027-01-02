@@ -28,9 +28,13 @@ The extension registers `parameters.yii2` in `extension.neon`:
 | `rules.validatorUnknownOption`          | `false`               | Enables the [unknown validator option check](#unknown-validator-options).        |
 | `rules.widgetInvalidOptionType`         | `false`               | Enables the [widget option type rule](#options-of-widget-calls).                 |
 | `rules.widgetUnknownOption`             | `false`               | Enables the [widget unknown option rule](#options-of-widget-calls).              |
+| `rules.workerStaticState`               | `false`               | Enables the [worker static state rules](#static-state-in-worker-processes).      |
 
 PHPStan's `paths`, `level`, `bootstrapFiles`, `stubFiles` and `tmpDir` remain normal
 [PHPStan options](https://phpstan.org/config-reference).
+
+To analyze PHP 8.4 property hooks on PHP 8.3, set `phpVersion: 80400` under `parameters` alongside `yii2`. The PHP
+configuration file, bootstrap files and dependencies that PHPStan loads must still run on PHP 8.3.
 
 ## Analysis configuration
 
@@ -934,6 +938,46 @@ scalar types and options are not checked. The rule relies on `Validator::$builtI
 declares it. Changing the model, one of its parents or a class whose declaration determines the validator type
 reanalyses the affected file.
 
+## Static state in worker processes
+
+Two opt-in rules share one parameter and report static state, which survives between requests when a long-running worker
+process such as FrankenPHP or RoadRunner serves the application:
+
+```neon
+parameters:
+    yii2:
+        rules:
+            workerStaticState: true
+```
+
+```php
+final class Catalog
+{
+    private static array $cache = [];          // reported
+    private static WeakMap|null $sizes = null; // valid: entries disappear with their objects
+
+    public function nextNumber(): int
+    {
+        static $number = 0; // reported
+
+        return ++$number;
+    }
+}
+```
+
+`yii2.worker.staticProperty` reports each static property that an analysed class or trait declares, at its own line.
+Only a property whose native type is `WeakMap` or `WeakMap|null` is left out; `WeakMap` in PHPDoc or in another union
+isn't enough. Inherited properties are reported where they are declared, and a trait property once, in the trait.
+
+`yii2.worker.staticVariable` reports each variable of a `static` statement in a function, method or closure. PHPStan
+analyses the methods of a trait once per class that uses it, and not at all when no class does, so their variables
+follow that count. The static variables of a closure last as long as the closure object, so a closure created in each
+request doesn't carry them over. A `static` statement outside a function, such as in a view file, isn't reported because
+PHP initializes it on each inclusion.
+
+The rules don't examine what the state holds. Move request data to an instance property or an application component, and
+ignore a value that is the same for every request by identifier and path.
+
 ## Suggestions and fixes for unknown options
 
 The unknown option rules (`yii2.createObject.unknownOption`, `yii2.new.unknownOption`, `yii2.widget.unknownOption`,
@@ -948,6 +992,10 @@ Yii::createObject() sets unknown property app\Feed::$Url: the class has no publi
 Names are compared without letter case. An option of up to two characters must match exactly, one of up to four
 characters may differ by one edit, and a longer one by two. No tip is added when two names are equally close or when the
 configuration already sets the suggested name.
+
+For PHP 8.4 properties, suggestions include public set hooks and backed properties with a getter that still permit
+writes. A computed property with only a getter and properties with `private(set)` or `protected(set)` are excluded. A
+suggested name says nothing about the values a hook accepts. The option type rules still leave hooks alone.
 
 When the option differs from the suggested name only by letter case, the error is also fixable, and
 `vendor/bin/phpstan analyse --fix` renames the key:

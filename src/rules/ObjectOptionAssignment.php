@@ -36,6 +36,32 @@ final class ObjectOptionAssignment
     private const string EVENT_PREFIX = 'on ';
 
     /**
+     * Returns whether {@see BaseYii::configure()} can write the public instance property directly.
+     *
+     * Suggestions can include writable hooks. Checks that rely on assignments running no application code require a
+     * plain property, even when the setter accepts the value.
+     */
+    public static function isAssignableProperty(
+        ClassReflection $classReflection,
+        string $name,
+        bool $allowHooks = false,
+    ): bool {
+        if ($classReflection->hasNativeProperty($name) === false) {
+            return false;
+        }
+
+        $property = $classReflection->getNativeProperty($name);
+
+        return $property->isPublic()
+            && $property->isStatic() === false
+            && $property->isReadOnly() === false
+            && $property->isPrivateSet() === false
+            && $property->isProtectedSet() === false
+            && ($property->isHooked() === false || $allowHooks && $property->isWritable())
+            && self::isRedeclaredByTrait($classReflection, $name) === false;
+    }
+
+    /**
      * Returns whether the class is instantiable and inherits the constructor of the contract and the `__set()` of
      * {@see BaseObject} or {@see Component}, so that its configuration is assigned by {@see BaseYii::configure()}.
      *

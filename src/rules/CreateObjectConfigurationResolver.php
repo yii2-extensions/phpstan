@@ -414,7 +414,7 @@ final class CreateObjectConfigurationResolver
      */
     private static function isPlainConstructionProperty(ClassReflection $classReflection, string $name): bool
     {
-        if (self::isPlainPublicProperty($classReflection, $name) === false) {
+        if (ObjectOptionAssignment::isAssignableProperty($classReflection, $name) === false) {
             return false;
         }
 
@@ -426,31 +426,6 @@ final class CreateObjectConfigurationResolver
         }
 
         return true;
-    }
-
-    /**
-     * Returns whether Yii assigns the option directly to a native property without running application code: a public
-     * instance property that isn't read-only, hooked or of asymmetric visibility, and that no trait redeclares
-     * differently ({@see ObjectOptionAssignment::isRedeclaredByTrait()}).
-     *
-     * Definition options are assigned before the options of the call, so only such options leave the assignment of the
-     * call's options to declarations, whatever the method bodies of the class do.
-     */
-    private static function isPlainPublicProperty(ClassReflection $classReflection, string $name): bool
-    {
-        if ($classReflection->hasNativeProperty($name) === false) {
-            return false;
-        }
-
-        $property = $classReflection->getNativeProperty($name);
-
-        return $property->isPublic()
-            && $property->isStatic() === false
-            && $property->isReadOnly() === false
-            && $property->isHooked() === false
-            && $property->isPrivateSet() === false
-            && $property->isProtectedSet() === false
-            && ObjectOptionAssignment::isRedeclaredByTrait($classReflection, $name) === false;
     }
 
     /**
@@ -624,8 +599,9 @@ final class CreateObjectConfigurationResolver
 
         $definitionOptions = $this->serviceMap->getDefinitionOptionNamesById($id);
 
+        // A hook or a setter in the definition can change how Yii assigns the options of the call.
         foreach ($definitionOptions as $name) {
-            if (self::isPlainPublicProperty($classReflection, $name) === false) {
+            if (ObjectOptionAssignment::isAssignableProperty($classReflection, $name) === false) {
                 return null;
             }
         }

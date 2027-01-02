@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - docs: complete PHPDoc summaries for the trait property hook rules.
 - feat: suggest the closest assignable name for unknown options and offer a `--fix` rename when only the letter case differs.
+- feat: add the opt-in `workerStaticState` rules and suggest publicly writable PHP 8.4 hooked properties for unknown options.
 
 ## 0.7.0 December 19, 2026
 

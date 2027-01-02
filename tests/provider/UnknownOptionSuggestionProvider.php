@@ -31,6 +31,10 @@ final class UnknownOptionSuggestionProvider
                 NewObjectUnknownOptionRule::class,
                 'NewObjectSuggestion.php',
             ],
+            'property hooks' => [
+                NewObjectUnknownOptionRule::class,
+                'PropertyHookSuggestion.php',
+            ],
             'createObject' => [
                 CreateObjectUnknownOptionRule::class,
                 'CreateObjectSuggestion.php',
@@ -65,6 +69,12 @@ final class UnknownOptionSuggestionProvider
             ];
         }
 
+        yield 'unwritable properties' => [
+            NewObjectUnknownOptionRule::class,
+            'UnwritableProperties.php',
+            'UnwritableProperties.php',
+        ];
+
         // rule options are located only as types, so the file stays as written
         yield 'validator' => [
             ValidatorUnknownOptionRule::class,
@@ -81,6 +91,25 @@ final class UnknownOptionSuggestionProvider
      */
     public static function tipProvider(): iterable
     {
+        yield 'property hooks' => [
+            NewObjectUnknownOptionRule::class,
+            'PropertyHookSuggestion.php',
+            [
+                [11, self::tip('hooked')],
+                [12, self::tip('input')],
+                [13, self::tip('cached')],
+            ],
+        ];
+        yield 'unwritable properties' => [
+            NewObjectUnknownOptionRule::class,
+            'UnwritableProperties.php',
+            [
+                [11, null],
+                [12, null],
+                [13, null],
+                [14, null],
+            ],
+        ];
         yield 'new' => [
             NewObjectUnknownOptionRule::class,
             'NewObjectSuggestion.php',

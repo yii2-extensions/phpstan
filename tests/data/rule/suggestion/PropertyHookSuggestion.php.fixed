@@ -1,0 +1,17 @@
+<?php
+
+declare(strict_types=1);
+
+namespace yii2\extensions\phpstan\tests\data\rule\suggestion;
+
+use yii2\extensions\phpstan\tests\data\rule\assignment\VisibilityHookTarget;
+
+$target = new VisibilityHookTarget(
+    [
+        'hooked' => 2,
+        'input' => '3',
+        'cached' => 8,
+    ],
+);
+
+return [$target->hooked, $target->plain, $target->cached];

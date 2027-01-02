@@ -37,6 +37,7 @@ parameters:
             validatorUnknownOption: false
             widgetInvalidOptionType: false
             widgetUnknownOption: false
+            workerStaticState: false
 
 parametersSchema:
     yii2: structure(
@@ -61,7 +62,8 @@ parametersSchema:
                     validatorMissingRequiredOption: bool(),
                     validatorUnknownOption: bool(),
                     widgetInvalidOptionType: bool(),
-                    widgetUnknownOption: bool()
+                    widgetUnknownOption: bool(),
+                    workerStaticState: bool()
                 ]
             )
         ]
@@ -112,6 +114,10 @@ conditionalTags:
         phpstan.rules.rule: %yii2.rules.widgetInvalidOptionType%
     yii2\extensions\phpstan\rules\WidgetUnknownOptionRule:
         phpstan.rules.rule: %yii2.rules.widgetUnknownOption%
+    yii2\extensions\phpstan\rules\WorkerStaticPropertyRule:
+        phpstan.rules.rule: %yii2.rules.workerStaticState%
+    yii2\extensions\phpstan\rules\WorkerStaticVariableRule:
+        phpstan.rules.rule: %yii2.rules.workerStaticState%
 
 services:
     -
@@ -169,6 +175,10 @@ services:
         class: yii2\extensions\phpstan\rules\WidgetInvalidOptionTypeRule
     -
         class: yii2\extensions\phpstan\rules\WidgetUnknownOptionRule
+    -
+        class: yii2\extensions\phpstan\rules\WorkerStaticPropertyRule
+    -
+        class: yii2\extensions\phpstan\rules\WorkerStaticVariableRule
     -
         class: yii2\extensions\phpstan\type\ActiveQueryDynamicMethodReturnTypeExtension
         tags: [phpstan.broker.dynamicMethodReturnTypeExtension]
