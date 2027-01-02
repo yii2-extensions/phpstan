@@ -115,24 +115,6 @@ final readonly class ValidatorMissingRequiredOptionRule implements Rule
     }
 
     /**
-     * Returns whether Yii assigns the option directly to a public instance property without running application code.
-     */
-    private static function isPlainPublicProperty(ClassReflection $classReflection, string $name): bool
-    {
-        if ($classReflection->hasNativeProperty($name) === false) {
-            return false;
-        }
-
-        $property = $classReflection->getNativeProperty($name);
-
-        return $property->isPublic()
-            && $property->isStatic() === false
-            && $property->isReadOnly() === false
-            && $property->isHooked() === false
-            && ObjectOptionAssignment::isRedeclaredByTrait($classReflection, $name) === false;
-    }
-
-    /**
      * @param DependencyTracker&Scope $scope Current analysis scope.
      *
      * @return array{string, string}|null Created class and required option the rule leaves unset, or `null`.
@@ -149,7 +131,7 @@ final readonly class ValidatorMissingRequiredOptionRule implements Rule
 
         $required = self::REQUIRED_OPTIONS[$classReflection->getName()] ?? null;
 
-        if ($required === null || self::isPlainPublicProperty($classReflection, $required) === false) {
+        if ($required === null || ObjectOptionAssignment::isAssignableProperty($classReflection, $required) === false) {
             return null;
         }
 
@@ -164,7 +146,7 @@ final readonly class ValidatorMissingRequiredOptionRule implements Rule
             // an unknown or read-only option, a setter or an attached behavior acts before init()
             if (
                 str_starts_with($name, self::EVENT_PREFIX) === false
-                && self::isPlainPublicProperty($classReflection, $name) === false
+                && ObjectOptionAssignment::isAssignableProperty($classReflection, $name) === false
             ) {
                 return null;
             }

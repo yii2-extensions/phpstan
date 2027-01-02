@@ -89,12 +89,13 @@ dependencies, so routine cache clearing is unnecessary after edits.
 
 ## Enable the opt-in rules
 
-`parameters.yii2.rules` holds 17 diagnostic rules, all `false` by default. They report configuration that Yii rejects or
-cannot assign at runtime: unknown options and option types for `Yii::createObject()`, `new` constructions of
+`parameters.yii2.rules` holds 18 diagnostic switches, all `false` by default. All but one report configuration that Yii
+rejects or cannot assign at runtime: unknown options and option types for `Yii::createObject()`, `new` constructions of
 `BaseObject` classes, `Widget::widget()`/`begin()`, `Controller::actions()` and behavior configurations; invalid
 `behaviors()`, `attachBehavior()` and `as` behavior definitions; incomplete `Model::rules()` entries, invalid validator
-types, unknown validator options, missing required validator options and validator option types. Enable only the keys
-the task needs, in the application's NEON configuration:
+types, unknown validator options, missing required validator options and validator option types. `workerStaticState`
+reports static properties and static variables, whose values survive between requests in a worker process. Enable only
+the keys the task needs, in the application's NEON configuration:
 
 ```neon
 parameters:

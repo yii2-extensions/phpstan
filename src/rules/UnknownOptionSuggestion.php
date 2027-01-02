@@ -140,7 +140,7 @@ final readonly class UnknownOptionSuggestion
     /**
      * Returns the names that {@see BaseYii::configure()} can assign through a native member of the class.
      *
-     * @return array{list<string>, list<string>} Names of the plain public properties, and names of the `set` methods
+     * @return array{list<string>, list<string>} Names of publicly writable properties, and names of the `set` methods
      * that `__set()` can call with one argument, which it does only when no property holds the name.
      */
     private static function assignableNames(ClassReflection $classReflection): array
@@ -152,17 +152,8 @@ final readonly class UnknownOptionSuggestion
 
         foreach ($nativeReflection->getProperties() as $nativeProperty) {
             $name = $nativeProperty->getName();
-            $property = $classReflection->getNativeProperty($name);
 
-            if (
-                ObjectOptionAssignment::isRedeclaredByTrait($classReflection, $name) === false
-                && $property->isPublic()
-                && $property->isStatic() === false
-                && $property->isReadOnly() === false
-                && $property->isHooked() === false
-                && $property->isPrivateSet() === false
-                && $property->isProtectedSet() === false
-            ) {
+            if (ObjectOptionAssignment::isAssignableProperty($classReflection, $name, allowHooks: true)) {
                 $properties[] = $name;
             }
         }

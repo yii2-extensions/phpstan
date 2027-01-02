@@ -10,7 +10,7 @@ use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Scalar\String_;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
-use PHPUnit\Framework\Attributes\DataProviderExternal;
+use PHPUnit\Framework\Attributes\{DataProviderExternal, RequiresPhp};
 use yii\base\UnknownPropertyException;
 use yii2\extensions\phpstan\rules\{NewObjectUnknownOptionRule, UnknownOptionSuggestion};
 use yii2\extensions\phpstan\ServiceMap;
@@ -38,6 +38,20 @@ final class UnknownOptionSuggestionTest extends RuleTestCase
     public static function getAdditionalConfigFiles(): array
     {
         return [dirname(__DIR__) . '/support/extension-create-object-test.neon'];
+    }
+
+    #[RequiresPhp('>= 8.4.0')]
+    public function testAssignRenamedOptionsThroughPropertyHooks(): void
+    {
+        self::assertSame(
+            [2, 3, 9],
+            require self::fixture('PropertyHookSuggestion.php.fixed'),
+            'The fixed options must reach the backed setter, virtual setter and backed getter.',
+        );
+
+        $this->expectException(UnknownPropertyException::class);
+
+        require self::fixture('PropertyHookSuggestion.php');
     }
 
     public function testAssignRenamedOptionThatYiiRejectedAtRuntime(): void

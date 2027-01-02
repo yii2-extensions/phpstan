@@ -38,6 +38,7 @@ parameters:
             - tests/data/rule/action/hook/
             - tests/data/rule/behavior/
             - tests/data/rule/validator/
+            - tests/data/rule/worker/
             - tests/data/rule/action/CreateActionOverrideController.php
             - tests/data/rule/action/InvalidOptionTypeActionController.php
             - tests/data/rule/action/OpenMapActionController.php

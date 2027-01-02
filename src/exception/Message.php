@@ -220,6 +220,17 @@ enum Message: string
         . 'with that name.';
 
     /**
+     * Error when a class or trait declares a static property whose value outlives a request in a worker process.
+     */
+    case WORKER_STATIC_PROPERTY = 'Static property %s::$%s keeps its value between requests in a worker process.';
+
+    /**
+     * Error when a function, method or closure declares a static variable whose value can outlive a request in a worker
+     * process.
+     */
+    case WORKER_STATIC_VARIABLE = 'Static variable $%s can keep its value between requests in a worker process.';
+
+    /**
      * Returns the formatted message string for the error case.
      *
      * @param int|string ...$argument Values to insert into the message template.
