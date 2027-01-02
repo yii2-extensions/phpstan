@@ -226,7 +226,8 @@ the `yii2\extensions\phpstan` namespace.
 - `StubFilesExtension` is removed, together with its `stubDirectory` constructor argument; delete any manual
   registration of it. `stubs/yii.stub` and `type\ApplicationTypeNodeResolverExtension` replace the stub it generated.
 - `ServiceMap::getComponentDefinitionByClassName()` is removed; use `ServiceMap::getComponentDefinitionById()`, which
-  now omits the `__class` key as well as `class`.
+  takes the component ID instead of the class name, returns `[]` instead of `null` for a component that isn't
+  configured, and now omits the `__class` key as well as `class`.
 - `ServiceMap::isUnresolvedComponent()` and `ServiceMap::isUnresolvedService()` are new; they return `true` for a
   component or container service that is configured but whose class can't be determined.
   `ServiceMap::isComponentWithoutClass()` is new too; it returns `true` for a component configured as an array without a

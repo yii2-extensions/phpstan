@@ -43,10 +43,10 @@ upgrading across several releases, apply them in order, oldest first.
 ### Every application (0.5.0)
 
 1. Upgrade PHP to `8.3` or later, also in `config.platform.php` of `composer.json` and in CI, and Yii to `~2.0.55` or
-   `^22.0@dev`. Then update the extension:
+   `^22.0@dev`. Then update the extension together with PHPStan:
 
    ```bash
-   composer require --dev yii2-extensions/phpstan:^0.5
+   composer require --dev yii2-extensions/phpstan:^0.5 phpstan/phpstan:^2.3 -W
    ```
 
 2. Run the analysis, and update the annotations and the baseline that relied on the earlier types. The
@@ -63,13 +63,14 @@ upgrading across several releases, apply them in order, oldest first.
 ### Only if the application does one of these (0.5.0)
 
 - **Reads a relation of an `asArray()` row, such as `$row['comments']`.** Guard it with `??` or `isset()`.
-- **Checks with `is_array()` or `instanceof` the result of `one()` or `all()` of a custom query class.** Remove the
-  check.
+- **Checks with `is_array()` or `instanceof` the result of `one()` or `all()` of a custom query class.** Remove only the
+  checks that PHPStan reports as `function.impossibleType` or `instanceof.alwaysTrue`.
 - **Registers extension classes in its PHPStan configuration.** Remove `StubFilesExtension`,
   `type\ActiveRecordDynamicMethodReturnTypeExtension` and `type\ActiveRecordDynamicStaticMethodReturnTypeExtension`.
 - **Calls or instantiates classes of the extension.** Replace `ServiceMap::getComponentDefinitionByClassName()` with
-  `ServiceMap::getComponentDefinitionById()`, and `ComponentPropertyReflection::getType()` with `getReadableType()`. For
-  the constructors, see [removed and changed API](docs/migration.md#removed-and-changed-api).
+  `ServiceMap::getComponentDefinitionById()`, which takes the component ID instead of the class name and returns `[]`
+  instead of `null` for a component that isn't configured. Replace `ComponentPropertyReflection::getType()` with
+  `getReadableType()`. For the constructors, see [removed and changed API](docs/migration.md#removed-and-changed-api).
 - **Includes `extension.neon` from outside the Composer `vendor` directory.** If PHPStan reports `class.notFound` for
   the application class in `stubs/yii.stub`, declare that class in a stub file of your project and add it to
   `stubFiles`.
